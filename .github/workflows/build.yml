@@ -1,0 +1,38 @@
+name: Build Turnip (Poco F6 Pro)
+on:
+  workflow_dispatch:
+  push:
+    branches: [build]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, main]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache patchelf zip bison flex glslang-tools pkg-config
+          pip install --user meson mako pyyaml packaging
+      - name: Compilar
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./build_turnip.sh ${{ matrix.channel }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turnip-${{ matrix.channel }}
+          path: out/*.zip
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Publicar release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          TAG="build-$(date +%Y%m%d-%H%M)"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Turnip estavel + dev para Poco F6 Pro (Adreno 740)"
