@@ -3,9 +3,12 @@
 # Uso: ./build_turnip.sh stable|main   (precisa do Android NDK em $ANDROID_NDK_HOME)
 set -euo pipefail
 CHANNEL="${1:-stable}"
+# 2o arg opcional: TU_DEBUG padrao embutido no driver (ex.: noubwc,sysmem); 3o: sufixo do nome
+TU_DEFAULT="${2:-}"
+SUFFIX="${3:-}"
 NDK="${ANDROID_NDK_HOME:?defina ANDROID_NDK_HOME}"
 SDK=29
-WORK="$PWD/work-$CHANNEL"; OUT="$PWD/out"
+WORK="$PWD/work-$CHANNEL${SUFFIX:+-$SUFFIX}"; OUT="$PWD/out"
 REPO=https://gitlab.freedesktop.org/mesa/mesa.git
 mkdir -p "$WORK" "$OUT"; cd "$WORK"
 
@@ -20,6 +23,21 @@ echo ">> Mesa ref: $REF"
 rm -rf mesa; git clone --depth 1 --branch "$REF" "$REPO" mesa
 cd mesa
 VERSION=$(cat VERSION); COMMIT=$(git rev-parse --short HEAD)
+
+if [ -n "$TU_DEFAULT" ]; then
+  # Define TU_DEBUG ao carregar o driver, se o usuario/launcher nao tiver definido outro valor.
+  cat >> src/freedreno/vulkan/tu_device.cc <<CPP
+
+#include <stdlib.h>
+__attribute__((constructor)) static void tu_port_default_debug(void)
+{
+   setenv("TU_DEBUG", "$TU_DEFAULT", 0);
+}
+CPP
+  grep -q tu_port_default_debug src/freedreno/vulkan/tu_device.cc
+  # confere se as opcoes existem nesta versao do Mesa
+  for o in ${TU_DEFAULT//,/ }; do grep -qF "\"$o\"" src/freedreno/vulkan/*.cc || { echo "opcao TU_DEBUG inexistente: $o"; exit 1; }; done
+fi
 
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 cat > android-aarch64.ini <<INI
@@ -53,8 +71,8 @@ patchelf --set-soname vulkan.adreno.so "$PKG/vulkan.ad07XX.so"
 cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
-  "name": "Turnip $VERSION ($CHANNEL) - Poco F6 Pro",
-  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3",
+  "name": "Turnip $VERSION ($CHANNEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
+  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
   "vendor": "Mesa",
@@ -63,6 +81,6 @@ cat > "$PKG/meta.json" <<JSON
   "libraryName": "vulkan.ad07XX.so"
 }
 JSON
-NAME="turnip-${VERSION}-${CHANNEL}-pocoF6Pro.zip"
+NAME="turnip-${VERSION}-${CHANNEL}${SUFFIX:+-$SUFFIX}-pocoF6Pro.zip"
 (cd "$PKG" && zip -9 "$OUT/$NAME" meta.json vulkan.ad07XX.so)
 echo ">> pronto: $OUT/$NAME"
