@@ -35,3 +35,15 @@ uma área já visitada), ele já começa no modo certo, sem precisar testar de n
 - O arquivo fica em `<pasta de cache do app>/turnip_autotune/<nome do jogo>.tuat` e é salvo a cada 30 s.
 - Para desligar só a memória: `TU_AUTOTUNE_MEMORY=0`. Para escolher a pasta: `TU_AUTOTUNE_CACHE_DIR=/caminho`.
 - Patch em `patches/autotune_memory.py`.
+
+## Variante "fria" (limitador de fps automático + autotune com memória)
+
+O driver mede quanto tempo o jogo leva para fazer cada quadro e trava o fps no maior degrau
+que o jogo consegue manter sem oscilar: 30, 40, 45 ou 60. Ex.: um jogo que pula entre 33 e 45 fps
+fica num 30 estável. Isso deixa o ritmo dos quadros regular e reduz o calor, para a CPU (o gargalo)
+segurar o clock alto por mais tempo. Se o jogo ficar leve, ele sobe sozinho depois de 3 s com folga.
+
+- `fria`: driver padrão + limitador + autotune com memória.
+- `gow3-noubwc-fria`: a variante que corrigiu as listras do God of War 3 + limitador + memória.
+- Fixar um valor: `TU_FPS_LIMIT=30` (ou 40, 45...). Desligar: `TU_FPS_LIMIT=0`. Mudar o teto: `TU_FPS_LIMIT_MAX=45`.
+- Patch em `patches/fps_limiter.py` / `patches/fps_limiter.c`.

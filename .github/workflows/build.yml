@@ -12,8 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "", suffix: "autotune-mem", patches: "autotune_memory" }
-          - { channel: stable, tu: "noubwc", suffix: "gow3-noubwc-autotune-mem", patches: "autotune_memory" }
+          - { channel: stable, tu: "", suffix: "fria", patches: "autotune_memory,fps_limiter" }
+          - { channel: stable, tu: "noubwc", suffix: "gow3-noubwc-fria", patches: "autotune_memory,fps_limiter" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -37,4 +37,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Turnip com autotune com memoria (lembra GMEM/SYSMEM por jogo entre sessoes) - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "GPU mais fria: limitador de fps automatico (30/40/45/60) + autotune com memoria - Poco F6 Pro"
