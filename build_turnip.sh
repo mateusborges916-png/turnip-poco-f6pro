@@ -39,7 +39,7 @@ endian = 'little'
 INI
 
 meson setup build --cross-file android-aarch64.ini \
-  -Dbuildtype=release -Doptimization=3 -Db_lto=true -Dstrip=true \
+  -Dbuildtype=release -Doptimization=3 -Dstrip=true \
   -Dplatforms=android -Dplatform-sdk-version=$SDK -Dandroid-stub=true \
   -Dgallium-drivers= -Dvulkan-drivers=freedreno -Dfreedreno-kmds=kgsl \
   -Dvulkan-beta=true -Degl=disabled -Dllvm=disabled
@@ -52,7 +52,7 @@ cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
   "name": "Turnip $VERSION ($CHANNEL) - Poco F6 Pro",
-  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release+LTO",
+  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
   "vendor": "Mesa",
