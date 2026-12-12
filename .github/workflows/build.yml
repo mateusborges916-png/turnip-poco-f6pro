@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "noubwc", suffix: "gow3-noubwc" }
-          - { channel: stable, tu: "noubwc,sysmem", suffix: "gow3-noubwc-sysmem" }
-          - { channel: stable, tu: "sysmem", suffix: "gow3-sysmem" }
+          - { channel: stable, tu: "noubwc", suffix: "uncharted-noubwc" }
+          - { channel: stable, tu: "noubwc,nolrz", suffix: "uncharted-noubwc-nolrz" }
+          - { channel: stable, tu: "nolrz", suffix: "uncharted-nolrz" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -38,4 +38,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Turnip 26.3 com correcoes embutidas para o port de God of War 3 (Poco F6 Pro)"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Turnip 26.3 com correcoes embutidas para o port de Uncharted (Poco F6 Pro)"
