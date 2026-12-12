@@ -26,11 +26,13 @@ cat > android-aarch64.ini <<INI
 [binaries]
 ar = '$TC/llvm-ar'
 c = ['ccache', '$TC/aarch64-linux-android$SDK-clang']
-cpp = ['ccache', '$TC/aarch64-linux-android$SDK-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-static-libstdc++']
+cpp = ['ccache', '$TC/aarch64-linux-android$SDK-clang++']
 c_ld = 'lld'
 cpp_ld = 'lld'
 strip = '$TC/llvm-strip'
 pkg-config = ['env', 'PKG_CONFIG_LIBDIR=$NDK/pkgconfig', '/usr/bin/pkg-config']
+[built-in options]
+cpp_link_args = ['-static-libstdc++']
 [host_machine]
 system = 'android'
 cpu_family = 'aarch64'
