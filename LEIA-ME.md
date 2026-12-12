@@ -23,3 +23,15 @@ Teste um de cada vez: se o jogo já roda "quase perfeito", mexa só no que estiv
 ## Dicas de desempenho que não dependem do driver
 - Ative o modo Jogo/Desempenho do HyperOS e evite jogar carregando, para não aquecer e reduzir clock.
 - Resolução interna e FPS limitado (30/60) no próprio port pesam mais que a versão do driver.
+
+## Variante "autotune-mem" (autotune com memória)
+
+O driver escolhe sozinho, para cada parte da cena, o modo de desenho mais rápido (GMEM ou SYSMEM)
+e **guarda o que aprendeu num arquivo por jogo**. Na próxima vez que você abrir o jogo (ou voltar a
+uma área já visitada), ele já começa no modo certo, sem precisar testar de novo.
+
+- `autotune-mem`: driver padrão + memória.
+- `gow3-noubwc-autotune-mem`: a variante que corrigiu as listras do God of War 3 + memória.
+- O arquivo fica em `<pasta de cache do app>/turnip_autotune/<nome do jogo>.tuat` e é salvo a cada 30 s.
+- Para desligar só a memória: `TU_AUTOTUNE_MEMORY=0`. Para escolher a pasta: `TU_AUTOTUNE_CACHE_DIR=/caminho`.
+- Patch em `patches/autotune_memory.py`.

@@ -6,6 +6,9 @@ CHANNEL="${1:-stable}"
 # 2o arg opcional: TU_DEBUG padrao embutido no driver (ex.: noubwc,sysmem); 3o: sufixo do nome
 TU_DEFAULT="${2:-}"
 SUFFIX="${3:-}"
+# 4o arg opcional: patches extras (nomes em patches/, separados por virgula), ex.: autotune_memory
+PATCHES="${4:-}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NDK="${ANDROID_NDK_HOME:?defina ANDROID_NDK_HOME}"
 SDK=29
 WORK="$PWD/work-$CHANNEL${SUFFIX:+-$SUFFIX}"; OUT="$PWD/out"
@@ -38,6 +41,11 @@ CPP
   # confere se as opcoes existem nesta versao do Mesa
   for o in ${TU_DEFAULT//,/ }; do grep -qF "\"$o\"" src/freedreno/vulkan/*.cc || { echo "opcao TU_DEBUG inexistente: $o"; exit 1; }; done
 fi
+
+for p in ${PATCHES//,/ }; do
+  echo ">> aplicando patch $p"
+  python3 "$SCRIPT_DIR/patches/$p.py" "$PWD"
+done
 
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 cat > android-aarch64.ini <<INI
@@ -72,7 +80,7 @@ cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
   "name": "Turnip $VERSION ($CHANNEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
-  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}",
+  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
   "vendor": "Mesa",
