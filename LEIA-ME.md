@@ -56,7 +56,14 @@ Reconhece o jogo pelo nome do processo e se ajusta sozinho, como os drivers de P
 | --- | --- |
 | God of War 3 (port) | `noubwc` (corrige as listras) |
 | Uncharted: Legacy of Thieves (PC) | emulação de SSBO do Adreno 7xx |
-| Todos | autotune com memória + limitador de fps automático |
+| Todos | cache de shaders em disco + autotune com memória + limitador de fps automático |
 
 - Desligar os perfis: `TU_GAME_PROFILES=0`. Qualquer variável que você definir vence o perfil.
 - Patch em `patches/game_profiles.py`.
+
+### Cache de shaders
+
+No Android o Mesa vem com o cache de shaders em disco desligado. Este driver liga e escolhe sozinho
+uma pasta do app, então shaders já compilados não são compilados de novo na próxima vez (menos engasgos).
+Para compartilhar com alguém que tenha o mesmo celular e o mesmo .zip: use `TU_SHADER_CACHE_DIR=/pasta`
+nos dois e copie a pasta. Desligar: `MESA_SHADER_CACHE_DISABLE=true`. Patch em `patches/shader_cache.py`.
