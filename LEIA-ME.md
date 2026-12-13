@@ -109,3 +109,9 @@ kernel (KGSL_PROP_PWR_CONSTRAINT) que o driver oficial da Qualcomm usa. Regular:
 Teste 3 (GPU no clock máximo) piorou e saiu. Teste 4 = v3-cpu + preferir desenhar pela GMEM
 (`TU_AUTOTUNE_ALGO=prefer_gmem`, regra fixa do Turnip oficial). Voltar ao padrão:
 `TU_AUTOTUNE_ALGO=bandwidth`. Patch em `patches/prefer_gmem.py`.
+
+## Teste 5: "v3-cpu-ubwc"
+
+Teste 4 (prefer_gmem) piorou e travou; saiu. Teste 5 = v3-cpu + `enable_tp_ubwc_flag_hint=1`
+(ajuste do firmware novo do Adreno 740) e compressão UBWC religada no God of War 3 (sem noubwc).
+Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em `patches/ubwc_hint.py`.
