@@ -5,6 +5,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <time.h>
+#include <errno.h>
 
 #ifndef FRIA_LOG
 #define FRIA_LOG(...) mesa_logi(__VA_ARGS__)
@@ -42,7 +43,7 @@ static void
 fria_sleep_until(int64_t t)
 {
    struct timespec ts = { .tv_sec = t / FRIA_NS, .tv_nsec = t % FRIA_NS };
-   while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) != 0)
+   while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) == EINTR)
       ;
 }
 
