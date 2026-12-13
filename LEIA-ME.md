@@ -97,3 +97,9 @@ tiradas do estudo de drivers:
 - **Compilado para o Snapdragon 8 Gen 2:** ARMv8.2 (atômicos LSE, mais rápidos que os do ARMv8.0)
   e ajuste para o Cortex-X3.
 - `completo-v5-sem-adpf`: igual, mas com o ADPF desligado, para comparar.
+
+## Teste 3: "v3-cpu-gpuboost"
+
+Base v3-cpu (a que funcionou) + o pedido de clock máximo da GPU durante o jogo, o mesmo recurso do
+kernel (KGSL_PROP_PWR_CONSTRAINT) que o driver oficial da Qualcomm usa. Regular: `TU_GPU_BOOST=85`
+(piso de 85%), desligar: `TU_GPU_BOOST=0`. Patch em `patches/gpu_boost.py`.

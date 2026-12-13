@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "", suffix: "completo-v3-adpf", patches: "game_profiles,shader_cache,fps_limiter", cpu: "", adpf_off: "" }
+          - { channel: stable, tu: "", suffix: "v3-cpu-gpuboost", patches: "game_profiles,shader_cache,fps_limiter,gpu_boost", cpu: "x3", adpf_off: "1" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -36,4 +36,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Teste 2 (uma coisa por vez): v3 + somente o pedido de CPU ao Android (ADPF) - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Teste 3 (uma coisa por vez): v3-cpu + GPU no clock maximo durante o jogo (TU_GPU_BOOST) - Poco F6 Pro"
