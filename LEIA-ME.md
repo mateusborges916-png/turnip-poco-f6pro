@@ -85,3 +85,15 @@ O port do Uncharted (uncharted-android) traz um Turnip próprio com correções 
 do Android (KGSL), sem as quais o jogo trava ou dá falhas de GPU. A v4 usa a mesma base (Mesa 26.2.5)
 com essas 23 correções (`patches/uncharted_kgsl/`, licença MIT, ver `SOURCE`) e por cima tudo da v3:
 perfis por jogo, cache de shaders e limitador de fps.
+
+## Variante "completo-v5" (base v3 + desempenho de CPU)
+
+A v4 piorou e foi descartada. A v5 parte da v3 (Mesa 26.3.2) e soma duas técnicas de desempenho
+tiradas do estudo de drivers:
+
+- **Pedido de CPU ao Android (ADPF):** a cada quadro o driver informa ao Android quanto tempo o jogo
+  levou e qual o prazo; o Android sobe o clock e usa o núcleo certo (o equivalente sem root do clock
+  fixo dos consoles). Desligar: `TU_ADPF=0`. Android 13 ou mais novo.
+- **Compilado para o Snapdragon 8 Gen 2:** ARMv8.2 (atômicos LSE, mais rápidos que os do ARMv8.0)
+  e ajuste para o Cortex-X3.
+- `completo-v5-sem-adpf`: igual, mas com o ADPF desligado, para comparar.

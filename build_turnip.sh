@@ -59,6 +59,20 @@ for p in ${PATCHES//,/ }; do
   fi
 done
 
+if [ "${ADPF_OFF:-}" = 1 ]; then
+  # variante de comparacao: pedido de CPU ao Android desligado por padrao
+  printf '\n#include <stdlib.h>\n__attribute__((constructor)) static void tu_adpf_default_off(void) { setenv("TU_ADPF", "0", 0); }\n' >> src/freedreno/vulkan/tu_device.cc
+fi
+
+# CPU_TUNE=x3: compila para o Snapdragon 8 Gen 2 (todos os nucleos suportam ARMv8.2: atomicos LSE,
+# fp16, dotprod) e ajusta o agendamento de instrucoes ao Cortex-X3. Seguro em qualquer chip ARMv8.2+.
+CPU_TUNE_ARGS=""
+if [ "${CPU_TUNE:-}" = x3 ]; then
+  CPU_TUNE_ARGS="c_args = ['-march=armv8.2-a+fp16+dotprod', '-mtune=cortex-x3']
+cpp_args = ['-march=armv8.2-a+fp16+dotprod', '-mtune=cortex-x3']
+"
+fi
+
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 cat > android-aarch64.ini <<INI
 [binaries]
@@ -71,7 +85,7 @@ strip = '$TC/llvm-strip'
 pkg-config = ['env', 'PKG_CONFIG_LIBDIR=$NDK/pkgconfig', '/usr/bin/pkg-config']
 [built-in options]
 cpp_link_args = ['-static-libstdc++']
-[host_machine]
+${CPU_TUNE_ARGS}[host_machine]
 system = 'android'
 cpu_family = 'aarch64'
 cpu = 'armv8'
@@ -92,7 +106,7 @@ cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
   "name": "Turnip $VERSION ($LABEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
-  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}",
+  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}${CPU_TUNE:+, cpu=$CPU_TUNE}",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
   "vendor": "Mesa",

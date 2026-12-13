@@ -12,7 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: mesa-26.2.5, tu: "", suffix: "completo-v4", patches: "uncharted_kgsl,game_profiles,shader_cache,fps_limiter" }
+          - { channel: stable, tu: "", suffix: "completo-v5", patches: "game_profiles,shader_cache,fps_limiter", cpu: "x3" }
+          - { channel: stable, tu: "", suffix: "completo-v5-sem-adpf", patches: "game_profiles,shader_cache,fps_limiter", cpu: "x3", adpf_off: "1" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -21,7 +22,7 @@ jobs:
           sudo apt-get install -y ninja-build ccache patchelf zip bison flex glslang-tools pkg-config
           pip install --user meson mako pyyaml packaging
       - name: Compilar
-        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./build_turnip.sh ${{ matrix.channel }} "${{ matrix.tu }}" "${{ matrix.suffix }}" "${{ matrix.patches }}"
+        run: CPU_TUNE="${{ matrix.cpu }}" ADPF_OFF="${{ matrix.adpf_off }}" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./build_turnip.sh ${{ matrix.channel }} "${{ matrix.tu }}" "${{ matrix.suffix }}" "${{ matrix.patches }}"
       - uses: actions/upload-artifact@v4
         with:
           name: turnip-${{ matrix.suffix }}
@@ -36,4 +37,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Driver completo v4: base Mesa 26.2.5 com as correcoes KGSL do port do Uncharted + perfis por jogo + cache de shaders + limitador de fps - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Driver completo v5: v3 + pedido de CPU ao Android (ADPF) + compilado para o Snapdragon 8 Gen 2 - Poco F6 Pro"
