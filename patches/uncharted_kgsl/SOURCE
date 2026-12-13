@@ -1,0 +1,5 @@
+Patches de Mesa/Turnip do port uncharted-android (revvv991/uncharted-android, commit aa151a5,
+android/scripts/port-arm64/patches/mesa-*.patch). Licenca MIT (ver README-original.md).
+Feitos sobre Mesa 26.2.5: correcoes de KGSL (recuperacao de contexto perdido, command streams abaixo
+de 4 GB, IB2 cortado a cada 256 dwords, pagina 1 nao usada etc.). Sao os mesmos do driver que vem
+dentro do port. Aplicados em ordem com git apply.

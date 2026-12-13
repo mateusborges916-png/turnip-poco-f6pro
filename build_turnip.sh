@@ -15,7 +15,11 @@ WORK="$PWD/work-$CHANNEL${SUFFIX:+-$SUFFIX}"; OUT="$PWD/out"
 REPO=https://gitlab.freedesktop.org/mesa/mesa.git
 mkdir -p "$WORK" "$OUT"; cd "$WORK"
 
-if [ "$CHANNEL" = stable ]; then
+LABEL="$CHANNEL"
+if [[ "$CHANNEL" == mesa-* ]]; then
+  # tag explicita do Mesa (ex.: mesa-26.2.5, a base dos patches do port do Uncharted)
+  REF="$CHANNEL"; LABEL=stable
+elif [ "$CHANNEL" = stable ]; then
   # ultima tag estavel (ignora -rc / -devel)
   REF=$(git ls-remote --tags --refs "$REPO" 'mesa-*' | awk -F/ '{print $3}' \
         | grep -E '^mesa-[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
@@ -43,8 +47,16 @@ CPP
 fi
 
 for p in ${PATCHES//,/ }; do
-  echo ">> aplicando patch $p"
-  python3 "$SCRIPT_DIR/patches/$p.py" "$PWD"
+  if [ -d "$SCRIPT_DIR/patches/$p" ]; then
+    # pasta de .patch (git apply, em ordem)
+    for f in "$SCRIPT_DIR/patches/$p"/*.patch; do
+      echo ">> aplicando $p/$(basename "$f")"
+      git apply --whitespace=nowarn "$f"
+    done
+  else
+    echo ">> aplicando patch $p"
+    python3 "$SCRIPT_DIR/patches/$p.py" "$PWD"
+  fi
 done
 
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
@@ -79,7 +91,7 @@ patchelf --set-soname vulkan.adreno.so "$PKG/vulkan.ad07XX.so"
 cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
-  "name": "Turnip $VERSION ($CHANNEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
+  "name": "Turnip $VERSION ($LABEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
   "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
@@ -89,6 +101,6 @@ cat > "$PKG/meta.json" <<JSON
   "libraryName": "vulkan.ad07XX.so"
 }
 JSON
-NAME="turnip-${VERSION}-${CHANNEL}${SUFFIX:+-$SUFFIX}-pocoF6Pro.zip"
+NAME="turnip-${VERSION}-${LABEL}${SUFFIX:+-$SUFFIX}-pocoF6Pro.zip"
 (cd "$PKG" && zip -9 "$OUT/$NAME" meta.json vulkan.ad07XX.so)
 echo ">> pronto: $OUT/$NAME"

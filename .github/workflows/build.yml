@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "", suffix: "completo-v3", patches: "game_profiles,shader_cache,fps_limiter" }
+          - { channel: mesa-26.2.5, tu: "", suffix: "completo-v4", patches: "uncharted_kgsl,game_profiles,shader_cache,fps_limiter" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -36,4 +36,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Driver completo v3: igual a v2, sem a correcao de SSBO no Uncharted (era para a versao de PC; o port e de PS4) - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Driver completo v4: base Mesa 26.2.5 com as correcoes KGSL do port do Uncharted + perfis por jogo + cache de shaders + limitador de fps - Poco F6 Pro"

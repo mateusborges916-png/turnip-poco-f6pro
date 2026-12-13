@@ -78,3 +78,10 @@ continua em `patches/autotune_memory.py` para estudo, mas não entra mais no dri
 
 Igual à v2, mas o perfil do Uncharted não liga mais a emulação de SSBO: ela foi feita para a versão
 de PC (DirectX 12), e o Uncharted usado aqui é o port do PS4 (shadPS4). God of War 3 continua com `noubwc`.
+
+## Variante "completo-v4" (para o Uncharted)
+
+O port do Uncharted (uncharted-android) traz um Turnip próprio com correções para o kernel da GPU
+do Android (KGSL), sem as quais o jogo trava ou dá falhas de GPU. A v4 usa a mesma base (Mesa 26.2.5)
+com essas 23 correções (`patches/uncharted_kgsl/`, licença MIT, ver `SOURCE`) e por cima tudo da v3:
+perfis por jogo, cache de shaders e limitador de fps.
