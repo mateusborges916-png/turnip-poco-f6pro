@@ -84,21 +84,27 @@ static int
 kgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)
 '''
 
-c = sub(c, "\nstatic int\nkgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)\n", HELPER,
-        "kgsl_submitqueue_new")
+import re
 
-c = sub(c,
-        "   queue->msm_queue_id = req.drawctxt_id;\n\n   return 0;\n}\n",
-        "   queue->msm_queue_id = req.drawctxt_id;\n"
-        "   tu_gpu_boost_setup(dev->physical_device->local_fd, req.drawctxt_id);\n\n"
-        "   return 0;\n}\n",
-        "fim do submitqueue_new")
+# Funcoes auxiliares logo depois do ultimo #include do arquivo.
+lines = c.split("\n")
+last_inc = max(i for i, l in enumerate(lines[:200]) if l.startswith("#include"))
+lines.insert(last_inc + 1, HELPER.replace(
+    "\nstatic int\nkgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)\n", "\n"))
+c = "\n".join(lines)
 
-c = sub(c,
-        "      if (obj_idx) {\n         req.flags |= KGSL_CMDBATCH_PROFILING;\n",
-        "      if (tu_gpu_boost_ok)\n         req.flags |= KGSL_CMDBATCH_PWR_CONSTRAINT;\n\n"
-        "      if (obj_idx) {\n         req.flags |= KGSL_CMDBATCH_PROFILING;\n",
-        "flags do envio")
+# Depois de criar o contexto da GPU, faz o pedido de clock.
+c, n = re.subn(r"(\n(\s*)queue->msm_queue_id = req\.drawctxt_id;\n)",
+               r"\1\2tu_gpu_boost_setup(dev->physical_device->local_fd, req.drawctxt_id);\n", c)
+if n != 1:
+    sys.exit(f"[gpu_boost] criacao do contexto encontrada {n} vezes (esperado 1)")
+
+# Em cada envio de comandos (IOCTL_KGSL_GPU_COMMAND com 'req'), marca o pedido de clock.
+c, n = re.subn(r"(\n([ \t]*)(?:ret = |int ret = )?safe_ioctl\([^;]*?IOCTL_KGSL_GPU_COMMAND,\s*&req\);)",
+               r"\n\2if (tu_gpu_boost_ok)\n\2   req.flags |= KGSL_CMDBATCH_PWR_CONSTRAINT;\1", c)
+if n < 1:
+    sys.exit("[gpu_boost] envio IOCTL_KGSL_GPU_COMMAND nao encontrado")
+print(f"[gpu_boost] {n} ponto(s) de envio marcados")
 
 if "#include <errno.h>" not in c:
     c = "#include <errno.h>\n" + c
