@@ -92,8 +92,14 @@ cpu = 'armv8'
 endian = 'little'
 INI
 
+# LTO=1: otimizacao no momento da ligacao (o compilador enxerga o driver inteiro de uma vez)
+LTO_ARGS=""
+if [ "${LTO:-}" = 1 ]; then
+  LTO_ARGS="-Db_lto=true -Db_lto_mode=thin"
+fi
+
 meson setup build --cross-file android-aarch64.ini \
-  -Dbuildtype=release -Doptimization=3 -Dstrip=true \
+  -Dbuildtype=release -Doptimization=3 -Dstrip=true $LTO_ARGS \
   -Dplatforms=android -Dplatform-sdk-version=$SDK -Dandroid-stub=true \
   -Dgallium-drivers= -Dvulkan-drivers=freedreno -Dfreedreno-kmds=kgsl \
   -Dvulkan-beta=true -Degl=disabled -Dllvm=disabled
@@ -106,7 +112,7 @@ cat > "$PKG/meta.json" <<JSON
 {
   "schemaVersion": 1,
   "name": "Turnip $VERSION ($LABEL${SUFFIX:+ $SUFFIX}) - Poco F6 Pro",
-  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}${CPU_TUNE:+, cpu=$CPU_TUNE}",
+  "description": "Mesa Turnip $REF @ $COMMIT, compilado para Adreno 740 (SD 8 Gen 2), KGSL, release -O3${TU_DEFAULT:+, TU_DEBUG padrao=$TU_DEFAULT}${PATCHES:+, patches=$PATCHES}${CPU_TUNE:+, cpu=$CPU_TUNE}${LTO:+, lto}",
   "author": "Mesa / build Claude",
   "packageVersion": "1",
   "vendor": "Mesa",
