@@ -95,7 +95,7 @@ INI
 # LTO=1: otimizacao no momento da ligacao (o compilador enxerga o driver inteiro de uma vez)
 LTO_ARGS=""
 if [ "${LTO:-}" = 1 ]; then
-  LTO_ARGS="-Db_lto=true -Db_lto_mode=thin"
+  LTO_ARGS="-Db_lto=true -Db_lto_mode=thin -Dallow-broken-lto=true"
 fi
 
 meson setup build --cross-file android-aarch64.ini \
