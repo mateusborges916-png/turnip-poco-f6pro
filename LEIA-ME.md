@@ -47,3 +47,16 @@ segurar o clock alto por mais tempo. Se o jogo ficar leve, ele sobe sozinho depo
 - `gow3-noubwc-fria`: a variante que corrigiu as listras do God of War 3 + limitador + memória.
 - Fixar um valor: `TU_FPS_LIMIT=30` (ou 40, 45...). Desligar: `TU_FPS_LIMIT=0`. Mudar o teto: `TU_FPS_LIMIT_MAX=45`.
 - Patch em `patches/fps_limiter.py` / `patches/fps_limiter.c`.
+
+## Variante "completo" (um driver só para todos os jogos)
+
+Reconhece o jogo pelo nome do processo e se ajusta sozinho, como os drivers de PC:
+
+| Jogo | O que liga sozinho |
+| --- | --- |
+| God of War 3 (port) | `noubwc` (corrige as listras) |
+| Uncharted: Legacy of Thieves (PC) | emulação de SSBO do Adreno 7xx |
+| Todos | autotune com memória + limitador de fps automático |
+
+- Desligar os perfis: `TU_GAME_PROFILES=0`. Qualquer variável que você definir vence o perfil.
+- Patch em `patches/game_profiles.py`.
