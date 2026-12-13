@@ -50,11 +50,21 @@ end = s.index("\n)", start)
 block = s[start:end]
 deps = re.search(r"\n\s*dependencies\s*:\s*\[.*?\]", block, re.S).group(0)
 incs = re.search(r"\n\s*include_directories\s*:\s*[^\n]+", block).group(0).rstrip(",")
+# so os cabecalhos/flags das dependencias: as bibliotecas em si ja entram no .so
+dep_items = [x.strip() for x in re.search(r"\[(.*?)\]", deps, re.S).group(1).split(",") if x.strip()]
+plain = [x for x in dep_items if x != "tu_deps"]
+dep_code = (
+    "tu_nolto_deps = []\n"
+    "foreach d : [" + ", ".join(plain) + "] + tu_deps\n"
+    "  tu_nolto_deps += d.partial_dependency(compile_args : true, includes : true, sources : true)\n"
+    "endforeach\n"
+)
 nolto = (
+    dep_code +
     "libtu_nolto = static_library(\n"
     "  'tu_nolto',\n"
     "  [tu_nolto_files, tu_entrypoints[0], tu_drirc[1], tu_tracepoints[1], tu_tracepoints[2], freedreno_xml_header_files, sha1_h, u_format_pack_h],"
-    + incs + "," + deps + ",\n"
+    + incs + ",\n  dependencies : tu_nolto_deps,\n"
     "  c_args : [no_override_init_args, tu_flags, soong_compat_c_args],\n"
     "  cpp_args : [tu_cpp_args, tu_flags, soong_compat_cpp_args],\n"
     "  gnu_symbol_visibility : 'hidden',\n"
