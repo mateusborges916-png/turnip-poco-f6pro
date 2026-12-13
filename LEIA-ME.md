@@ -103,3 +103,9 @@ tiradas do estudo de drivers:
 Base v3-cpu (a que funcionou) + o pedido de clock máximo da GPU durante o jogo, o mesmo recurso do
 kernel (KGSL_PROP_PWR_CONSTRAINT) que o driver oficial da Qualcomm usa. Regular: `TU_GPU_BOOST=85`
 (piso de 85%), desligar: `TU_GPU_BOOST=0`. Patch em `patches/gpu_boost.py`.
+
+## Teste 4: "v3-cpu-gmem"
+
+Teste 3 (GPU no clock máximo) piorou e saiu. Teste 4 = v3-cpu + preferir desenhar pela GMEM
+(`TU_AUTOTUNE_ALGO=prefer_gmem`, regra fixa do Turnip oficial). Voltar ao padrão:
+`TU_AUTOTUNE_ALGO=bandwidth`. Patch em `patches/prefer_gmem.py`.
