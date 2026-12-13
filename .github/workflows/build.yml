@@ -12,7 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "", suffix: "completo", patches: "game_profiles,shader_cache,autotune_memory,fps_limiter" }
+          - { channel: stable, tu: "", suffix: "completo-sem-autotune", patches: "game_profiles,shader_cache,fps_limiter" }
+          - { channel: stable, tu: "", suffix: "completo-sem-cache", patches: "game_profiles,autotune_memory,fps_limiter" }
+          - { channel: stable, tu: "", suffix: "completo-sem-limitador", patches: "game_profiles,shader_cache,autotune_memory" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -36,4 +38,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Driver completo: perfis automaticos por jogo (GoW3, Uncharted) + cache de shaders + autotune com memoria + limitador de fps automatico - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Teste do crash: driver completo com uma parte desligada em cada versao - Poco F6 Pro"
