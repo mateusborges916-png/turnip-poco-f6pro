@@ -67,3 +67,9 @@ No Android o Mesa vem com o cache de shaders em disco desligado. Este driver lig
 uma pasta do app, então shaders já compilados não são compilados de novo na próxima vez (menos engasgos).
 Para compartilhar com alguém que tenha o mesmo celular e o mesmo .zip: use `TU_SHADER_CACHE_DIR=/pasta`
 nos dois e copie a pasta. Desligar: `MESA_SHADER_CACHE_DISABLE=true`. Patch em `patches/shader_cache.py`.
+
+## Variante "completo-v2" (recomendada)
+
+Igual à "completo", mas **sem o autotune com memória**: nos testes ele causou crash no God of War 3
+e piscadas no Uncharted (o autotune "profiled" troca o modo de desenho entre quadros). O patch
+continua em `patches/autotune_memory.py` para estudo, mas não entra mais no driver.
