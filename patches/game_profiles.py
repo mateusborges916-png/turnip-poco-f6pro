@@ -6,7 +6,7 @@ os ajustes que ja testamos para cada jogo. Nada e forcado: se voce (ou o app)
 definir a variavel por conta propria, ela vence.
 
   God of War 3 (port)   -> TU_DEBUG=noubwc            (corrige as listras)
-  Uncharted LoT (PC)    -> tu_enable_ssbo_emulation   (correcao de SSBO do Adreno 7xx)
+  Uncharted (port PS4)  -> nada por enquanto (a correcao de SSBO era para a versao de PC)
 
 Desligar os perfis: TU_GAME_PROFILES=0
 
@@ -38,9 +38,8 @@ static const struct tu_game_profile tu_game_profiles[] = {
    { "God of War 3",
      { "gow3", "godofwar", "god_of_war", "cusa01740", NULL },
      { { "TU_DEBUG", "noubwc" }, { NULL, NULL } } },
-   { "Uncharted: Legacy of Thieves",
-     { "uncharted", "u4-l.exe", "tll-l.exe", "u4.exe", "tll.exe", NULL },
-     { { "tu_enable_ssbo_emulation", "true" }, { NULL, NULL } } },
+   /* Uncharted: a correcao de SSBO do Banners-Turnip e para a versao de PC (DX12). O Mateus joga o
+    * port do PS4 (shadPS4), entao nada e ligado por enquanto. Para testar: tu_enable_ssbo_emulation=true */
 };
 
 __attribute__((constructor)) static void

@@ -73,3 +73,8 @@ nos dois e copie a pasta. Desligar: `MESA_SHADER_CACHE_DISABLE=true`. Patch em `
 Igual à "completo", mas **sem o autotune com memória**: nos testes ele causou crash no God of War 3
 e piscadas no Uncharted (o autotune "profiled" troca o modo de desenho entre quadros). O patch
 continua em `patches/autotune_memory.py` para estudo, mas não entra mais no driver.
+
+## Variante "completo-v3" (recomendada)
+
+Igual à v2, mas o perfil do Uncharted não liga mais a emulação de SSBO: ela foi feita para a versão
+de PC (DirectX 12), e o Uncharted usado aqui é o port do PS4 (shadPS4). God of War 3 continua com `noubwc`.
