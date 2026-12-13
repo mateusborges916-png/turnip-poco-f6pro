@@ -115,3 +115,10 @@ Teste 3 (GPU no clock máximo) piorou e saiu. Teste 4 = v3-cpu + preferir desenh
 Teste 4 (prefer_gmem) piorou e travou; saiu. Teste 5 = v3-cpu + `enable_tp_ubwc_flag_hint=1`
 (ajuste do firmware novo do Adreno 740) e compressão UBWC religada no God of War 3 (sem noubwc).
 Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em `patches/ubwc_hint.py`.
+
+## Testes 6 e 7 (13/12/2026)
+
+- **Teste 6 (LTO global, forçado com allow-broken-lto):** ótimo no God of War, mas com glitches, e o Uncharted não abria. Descartado.
+- **Teste 6b (`lto_turnip` parte 1, LTO só no código do Turnip):** o Uncharted voltou a abrir, mas ainda tinha "imagem dupla" de vez em quando no GoW3.
+- **Teste 6c (`lto_turnip` completo, envio/sincronização sem LTO):** "ficou incrível". **É a nova base:** `turnip-26.3.2-stable-v3-cpu-ubwc-lto3-pocoF6Pro.zip`.
+- **Teste 7 (Mesa main 27.0-devel):** esquenta mais e a GPU fica mais alta. Descartado.
