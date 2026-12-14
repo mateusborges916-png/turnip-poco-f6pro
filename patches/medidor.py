@@ -5,7 +5,7 @@
 - Grava em turnip_medicao_<pacote>.csv na primeira pasta gravavel:
   /sdcard/Documents, /sdcard/Download, /sdcard/Android/data/<pacote>/files.
 - Conta os quadros no present do Android (o WSI do Mesa nao roda no Android).
-- So grava 1 de cada 30 quadros, para nao pesar nem gerar arquivo gigante.
+- So grava 0,5 s a cada 20 s (relogio da GPU) e para em ~60 MB.
 Aplicar depois de fps_limiter.
 """
 import sys, pathlib
@@ -27,7 +27,16 @@ s = p.read_text()
 old = "   fprintf(utctx->out, \"%u,%u,%\"PRIu64\",%s,\",\n"
 if s.count(old) != 1:
     sys.exit("[medidor] print_csv_event nao encontrado")
-s = s.replace(old, "   if (utctx->frame_nr % 30 != 0)\n      return;\n" + old)
+# janela por tempo (relogio da GPU): grava 0,5 s a cada 20 s, e para em ~60 MB
+gate = (
+    "   {\n"
+    "      if (ftell(utctx->out) > 60l * 1024 * 1024)\n"
+    "         return;\n"
+    "      if ((ns / 500000000ull) % 40 != 0)\n"
+    "         return;\n"
+    "   }\n"
+)
+s = s.replace(old, gate + old)
 p.write_text(s)
 
 # 3) escolher a pasta e ligar o rastreamento
@@ -72,4 +81,4 @@ tu_medidor_init(void)
 }
 '''
 p.write_text(s)
-print("[medidor] patch aplicado (u_trace CSV, 1 a cada 30 quadros)")
+print("[medidor] patch aplicado (u_trace CSV, 0,5 s a cada 20 s, max ~60 MB)")
