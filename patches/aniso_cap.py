@@ -7,10 +7,11 @@ import re, sys, pathlib
 
 p = pathlib.Path(sys.argv[1]) / "src/freedreno/vulkan/tu_sampler.cc"
 s = p.read_text()
-old = "MIN2((uint32_t)pCreateInfo->maxAnisotropy >> 1, 8)"
-if s.count(old) != 1:
-    sys.exit(f"[aniso_cap] ancora encontrada {s.count(old)} vezes")
-# >>1 e limite 2 -> util_last_bit(2) = 2 = 4x
-s = s.replace(old, "MIN2((uint32_t)pCreateInfo->maxAnisotropy >> 1, 2)")
+n = s.count("pCreateInfo->maxAnisotropy")
+if n < 1:
+    sys.exit("[aniso_cap] maxAnisotropy nao encontrado")
+# qualquer formula que o Mesa use passa a ver no maximo 4.0
+s = s.replace("pCreateInfo->maxAnisotropy", "MIN2(pCreateInfo->maxAnisotropy, 4.0f)")
+print(f"[aniso_cap] {n} uso(s) de maxAnisotropy limitados a 4x")
 p.write_text(s)
 print("[aniso_cap] patch aplicado (anisotropico max 4x)")
