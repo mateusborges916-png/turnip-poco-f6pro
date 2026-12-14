@@ -124,3 +124,4 @@ Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em 
 - **Teste 7 (Mesa main 27.0-devel):** esquenta mais e a GPU fica mais alta. Descartado.
 - **Teste 8 (`lto_util`, LTO também na util):** o FPS piorou e a GPU ficou muito alta. Descartado; a base continua sendo a lto3.
 - **Teste 9 (`aniso_cap`, anisotrópico máx. 4x):** não melhorou. Descartado; a base continua sendo a lto3.
+- **Teste 10 (`thread64`, waves de 64):** pior que a lto3. Descartado.
