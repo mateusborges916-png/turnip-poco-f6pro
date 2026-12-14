@@ -122,3 +122,4 @@ Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em 
 - **Teste 6b (`lto_turnip` parte 1, LTO só no código do Turnip):** o Uncharted voltou a abrir, mas ainda tinha "imagem dupla" de vez em quando no GoW3.
 - **Teste 6c (`lto_turnip` completo, envio/sincronização sem LTO):** "ficou incrível". **É a nova base:** `turnip-26.3.2-stable-v3-cpu-ubwc-lto3-pocoF6Pro.zip`.
 - **Teste 7 (Mesa main 27.0-devel):** esquenta mais e a GPU fica mais alta. Descartado.
+- **Teste 8 (`lto_util`, LTO também na util):** o FPS piorou e a GPU ficou muito alta. Descartado; a base continua sendo a lto3.
