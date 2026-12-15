@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { channel: stable, tu: "", suffix: "v3-cpu-ubwc-lto3-mubwc", patches: "game_profiles,ubwc_hint,shader_cache,fps_limiter,lto_turnip,mutable_ubwc", cpu: "x3", adpf_off: "1" }
+          - { channel: stable, tu: "", suffix: "v3-cpu-ubwc-lto3-mubwc-dc3d-MEDIDOR", patches: "game_profiles,ubwc_hint,shader_cache,fps_limiter,medidor,lto_turnip,mutable_ubwc,depth_clear_3d", cpu: "x3", adpf_off: "1" }
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
@@ -36,4 +36,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Base atual: lto3 + UBWC nas imagens de cor mutaveis (mubwc) - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Teste 13 + MEDIDOR: mubwc + limpeza de profundidade pelo caminho 3D, gravando medicao pequena - Poco F6 Pro"
