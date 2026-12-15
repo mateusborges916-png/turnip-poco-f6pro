@@ -36,4 +36,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="build-$(date +%Y%m%d-%H%M)"
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Teste 12 (uma coisa por vez): lto3 + compressao UBWC nas imagens de cor mutaveis (experimental) - Poco F6 Pro"
+          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" -t "Turnip $TAG" -n "Base atual: lto3 + UBWC nas imagens de cor mutaveis (mubwc) - Poco F6 Pro"

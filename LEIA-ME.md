@@ -125,3 +125,6 @@ Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em 
 - **Teste 8 (`lto_util`, LTO também na util):** o FPS piorou e a GPU ficou muito alta. Descartado; a base continua sendo a lto3.
 - **Teste 9 (`aniso_cap`, anisotrópico máx. 4x):** não melhorou. Descartado; a base continua sendo a lto3.
 - **Teste 10 (`thread64`, waves de 64):** pior que a lto3. Descartado.
+- **Medição (MEDIDOR):** a GPU fica 86–95% ocupada; ~15% do tempo vai em limpar a profundidade (sombras 2048x2048 desenhadas sem GMEM por causa da tesselação); as imagens de cor estavam sem UBWC (mutáveis e sem lista de formatos).
+- **Teste 12 (`mutable_ubwc`, UBWC nas imagens de cor mutáveis):** "ganho muito bom", com um pouquinho de glitch. **É a nova base:** `turnip-26.3.2-stable-v3-cpu-ubwc-lto3-mubwc-pocoF6Pro.zip`.
+- **Limpeza rápida da profundidade:** inviável na Adreno 740, porque o "generic clear" (limpeza por evento) só existe a partir da 750.
