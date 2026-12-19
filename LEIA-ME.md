@@ -129,3 +129,4 @@ Se as listras voltarem, a hipótese está errada: volte para a v3-cpu. Patch em 
 - **Teste 12 (`mutable_ubwc`, UBWC nas imagens de cor mutáveis):** "ganho muito bom", com um pouquinho de glitch. **É a nova base:** `turnip-26.3.2-stable-v3-cpu-ubwc-lto3-mubwc-pocoF6Pro.zip`.
 - **Limpeza rápida da profundidade:** inviável na Adreno 740, porque o "generic clear" (limpeza por evento) só existe a partir da 750.
 - **Teste 13 (`depth_clear_3d`, medido):** limpeza de profundidade 23% mais rápida (z32 359→278 µs, s8 197→146 µs). A medição também confirmou a mubwc: o passe principal do GoW3 caiu de 2,29 ms para 1,26 ms. **Nova base:** `...-lto3-mubwc-dc3d`. No Uncharted o ganho é menor, porque lá o peso está espalhado (compute 23%, passe final em 1440x3200).
+- **RITMO (frame_log):** piorou e travou, porque gravar cada quadro no armazenamento dá engasgo. Descartado.
