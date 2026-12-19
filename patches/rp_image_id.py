@@ -18,24 +18,20 @@ p.write_text(s)
 
 p = mesa / "src/freedreno/vulkan/tu_cmd_buffer.cc"
 s = p.read_text()
-old = """   trace_start_render_pass(&cmd->trace, &cmd->cs, cmd, cmd->state.framebuffer,
-                           cmd->state.tiling, max_samples, clear_cpp,
-                           load_cpp, store_cpp, has_depth, ubwc,
-                           cmd->state.rp.cb_disable_reason ? cmd->state.rp.cb_disable_reason : "");"""
-if s.count(old) != 1:
-    sys.exit("[rp_image_id] chamada trace_start_render_pass nao encontrada")
-new = """   uint32_t tu_att0 = 0, tu_layer0 = 0;
-   if (cmd->state.pass && cmd->state.pass->attachment_count &&
-       cmd->state.attachments && cmd->state.attachments[0] &&
-       cmd->state.attachments[0]->image) {
-      tu_att0 = (uint32_t) cmd->state.attachments[0]->image->iova;
-      tu_layer0 = cmd->state.attachments[0]->vk.base_array_layer;
-   }
-   trace_start_render_pass(&cmd->trace, &cmd->cs, cmd, cmd->state.framebuffer,
-                           cmd->state.tiling, max_samples, clear_cpp,
-                           load_cpp, store_cpp, has_depth, ubwc,
-                           cmd->state.rp.cb_disable_reason ? cmd->state.rp.cb_disable_reason : "",
-                           tu_att0, tu_layer0);"""
-s = s.replace(old, new)
+import re
+m = list(re.finditer(r"\n(\s*)trace_start_render_pass\(&cmd->trace,.*?\);", s, re.S))
+if len(m) != 1:
+    sys.exit(f"[rp_image_id] chamada trace_start_render_pass encontrada {len(m)} vezes")
+call = m[0].group(0)
+ind = m[0].group(1)
+pre = (f"\n{ind}uint32_t tu_att0 = 0, tu_layer0 = 0;\n"
+       f"{ind}if (cmd->state.pass && cmd->state.pass->attachment_count &&\n"
+       f"{ind}    cmd->state.attachments && cmd->state.attachments[0] &&\n"
+       f"{ind}    cmd->state.attachments[0]->image) {{\n"
+       f"{ind}   tu_att0 = (uint32_t) cmd->state.attachments[0]->image->iova;\n"
+       f"{ind}   tu_layer0 = cmd->state.attachments[0]->vk.base_array_layer;\n"
+       f"{ind}}}")
+newcall = call[:-2] + ",\n" + ind + "                        tu_att0, tu_layer0);"
+s = s.replace(call, pre + newcall)
 p.write_text(s)
 print("[rp_image_id] patch aplicado (imagem e camada em cada render pass)")
